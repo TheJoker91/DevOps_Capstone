@@ -15,3 +15,8 @@ output "github_ci_role_arn" {
   description = "ARN of the IAM role assumed by GitHub Actions to push images"
   value       = module.github_ci_role.role_arn
 }
+# Teardown check role ARN
+output "teardown_check_role_arn" {
+  description = "ARN of the read-only role used by the nightly teardown check"
+  value       = aws_iam_role.teardown_check.arn
+}

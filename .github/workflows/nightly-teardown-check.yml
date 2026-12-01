@@ -1,0 +1,42 @@
+name: Nightly teardown check
+
+on:
+  schedule:
+    # 09:00 UTC is 03:00 in Chicago (CST) and 04:00 during daylight saving (CDT)
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-teardown-check
+  cancel-in-progress: false
+
+jobs:
+  verify-teardown:
+    name: Verify nothing billable is running
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      # Check out the repository
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # Assume the read-only teardown check role through GitHub OIDC
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_TEARDOWN_ROLE_ARN }}
+          role-session-name: github-teardown-check-${{ github.run_id }}
+          aws-region: us-east-1
+
+      # Fail if any billable resource is still running
+      - name: Verify teardown
+        run: bash scripts/verify-teardown.sh
