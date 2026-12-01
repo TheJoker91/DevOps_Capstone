@@ -18,3 +18,16 @@ variable "github_repository" {
   type        = string
   default     = "TheJoker91/DevOps_Capstone"
 }
+# GitHub owner numeric ID
+variable "github_owner_id" {
+  description = "Immutable numeric ID of the GitHub account that owns the repository"
+  type        = string
+  default     = "117049941"
+}
+
+# GitHub repository numeric ID
+variable "github_repository_id" {
+  description = "Immutable numeric ID of the GitHub repository"
+  type        = string
+  default     = "1446137174"
+}

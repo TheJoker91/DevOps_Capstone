@@ -45,3 +45,25 @@ variable "max_session_duration" {
   type        = number
   default     = 3600
 }
+
+# GitHub owner numeric ID
+variable "github_owner_id" {
+  description = "Immutable numeric ID of the GitHub account or organization that owns the repository"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9]+$", var.github_owner_id))
+    error_message = "github_owner_id must contain digits only."
+  }
+}
+
+# GitHub repository numeric ID
+variable "github_repository_id" {
+  description = "Immutable numeric ID of the GitHub repository"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9]+$", var.github_repository_id))
+    error_message = "github_repository_id must contain digits only."
+  }
+}
