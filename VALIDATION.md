@@ -53,16 +53,16 @@
 
 ## GitHub Actions
 
-- [ ] PR pipeline runs `npm ci`.
-- [ ] lint runs.
-- [ ] tests run.
-- [ ] TypeScript build runs.
-- [ ] security gates run.
-- [ ] Docker build runs.
-- [ ] image scan runs.
-- [ ] OIDC authentication succeeds.
-- [ ] commit-SHA image is pushed to ECR.
-- [ ] no long-lived AWS credentials are stored.
+- [x] PR pipeline runs `npm ci`.
+- [x] lint runs.
+- [x] tests run.
+- [x] TypeScript build runs.
+- [x] security gates run.
+- [x] Docker build runs.
+- [x] image scan runs.
+- [x] OIDC authentication succeeds.
+- [x] commit-SHA image is pushed to ECR.
+- [x] no long-lived AWS credentials are stored.
 
 ## GitOps / Argo CD
 
@@ -86,12 +86,12 @@
 
 ## Security
 
-- [ ] dependency scanning exists.
-- [ ] image scanning exists.
+- [x] dependency scanning exists.
+- [x] image scanning exists.
 - [ ] IaC scanning exists.
 - [ ] Kubernetes configuration scanning exists.
 - [ ] secrets are not committed.
-- [ ] IAM follows least privilege.
+- [x] IAM follows least privilege.
 
 ## End-to-end proof
 
