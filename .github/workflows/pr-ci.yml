@@ -1,0 +1,99 @@
+name: PR CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  app-checks:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+
+    steps:
+      # Check out the repository
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # Install the Node version pinned in .nvmrc with npm caching
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      # Install exact dependencies from the lock file
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # Type-check the source
+      - name: Lint
+        run: npm run lint
+
+      # Run the unit tests
+      - name: Test
+        run: npm test
+
+      # Compile TypeScript
+      - name: Build
+        run: npm run build
+
+  security-and-image:
+    name: Dependency scan, image build and image scan
+    runs-on: ubuntu-latest
+    needs: app-checks
+
+    steps:
+      # Check out the repository
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # Scan project dependencies for known vulnerabilities
+      - name: Dependency scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: app
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      # Set up Docker Buildx
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Build the image locally without pushing
+      - name: Docker build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: app
+          load: true
+          push: false
+          tags: capstone-api:${{ github.sha }}
+          provenance: false
+          sbom: false
+
+      # Scan the built image for vulnerabilities
+      - name: Image scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: capstone-api:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
