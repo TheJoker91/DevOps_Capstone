@@ -19,7 +19,7 @@ data "aws_iam_policy_document" "github_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = [for branch in var.allowed_branches : "repo:${var.github_repository}:ref:refs/heads/${branch}"]
+      values   = [for branch in var.allowed_branches : "repo:${local.repository_subject}:ref:refs/heads/${branch}"]
     }
   }
 }
@@ -62,4 +62,11 @@ resource "aws_iam_role_policy" "ecr_push" {
   name   = "ecr-push"
   role   = aws_iam_role.github_ci.id
   policy = data.aws_iam_policy_document.ecr_push.json
+}
+
+# Build the immutable GitHub OIDC subject prefix
+locals {
+  repository_owner   = split("/", var.github_repository)[0]
+  repository_name    = split("/", var.github_repository)[1]
+  repository_subject = "${local.repository_owner}@${var.github_owner_id}/${local.repository_name}@${var.github_repository_id}"
 }
