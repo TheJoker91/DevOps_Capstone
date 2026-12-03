@@ -1,6 +1,6 @@
 # Image deployed to dev
 image:
-  tag: "878f60ea47b33081fc1e4566d98da2f05baa011b"
+  tag: "f9925948f8cd542645f94f0c6afd3b16d0aba512"
 # Application settings
 app:
   environment: dev
