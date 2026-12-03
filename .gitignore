@@ -14,3 +14,23 @@ app/dist/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Secrets and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+.env.*
+!.env.example
+kubeconfig
+*.kubeconfig
+credentials
+.aws/
+
+# Terraform crash logs and override files
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
