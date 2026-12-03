@@ -4,3 +4,13 @@ image:
 # Application settings
 app:
   environment: dev
+# Public HTTPS entry point on the shared ALB
+ingress:
+  enabled: true
+  host: api-dev.grandlineusa.online
+  annotations:
+    alb.ingress.kubernetes.io/group.name: devops-capstone
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:686831565701:certificate/4ec31508-4818-4b39-bfbc-b4d65be91c95
+    alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-2021-06
