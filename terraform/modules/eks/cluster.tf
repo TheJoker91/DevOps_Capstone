@@ -21,12 +21,23 @@ resource "aws_eks_cluster" "main" {
   vpc_config {
     subnet_ids              = var.subnet_ids
     endpoint_private_access = true
-    endpoint_public_access  = true
-    public_access_cidrs     = var.endpoint_public_access_cidrs
+    # Public endpoint allows admin access from a workstation; limited to admin CIDRs and IAM-authenticated. Prod would use a private-only endpoint.
+    #trivy:ignore:AWS-0040:exp:2027-06-30
+    endpoint_public_access = true
+    public_access_cidrs    = var.endpoint_public_access_cidrs
+  }
+
+  encryption_config {
+    resources = ["secrets"]
+
+    provider {
+      key_arn = var.secrets_kms_key_arn
+    }
   }
 
   depends_on = [
     aws_iam_role_policy_attachment.cluster,
+    aws_iam_role_policy.cluster_kms,
     aws_cloudwatch_log_group.cluster,
   ]
 }

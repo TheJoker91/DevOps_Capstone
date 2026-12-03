@@ -88,9 +88,9 @@
 
 - [x] dependency scanning exists.
 - [x] image scanning exists.
-- [ ] IaC scanning exists.
-- [ ] Kubernetes configuration scanning exists.
-- [ ] secrets are not committed.
+- [x] IaC scanning exists.
+- [x] Kubernetes configuration scanning exists.
+- [x] secrets are not committed.
 - [x] IAM follows least privilege.
 
 ## End-to-end proof

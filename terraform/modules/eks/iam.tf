@@ -53,3 +53,23 @@ resource "aws_iam_role_policy_attachment" "node" {
   role       = aws_iam_role.node.name
   policy_arn = each.value
 }
+# Allow the cluster role to use the customer-managed KMS key
+data "aws_iam_policy_document" "cluster_kms" {
+  statement {
+    effect = "Allow"
+    actions = [
+      "kms:Encrypt",
+      "kms:Decrypt",
+      "kms:DescribeKey",
+      "kms:ListGrants",
+    ]
+    resources = [var.secrets_kms_key_arn]
+  }
+}
+
+# Attach the KMS permissions to the cluster role
+resource "aws_iam_role_policy" "cluster_kms" {
+  name   = "kubernetes-data-encryption"
+  role   = aws_iam_role.cluster.id
+  policy = data.aws_iam_policy_document.cluster_kms.json
+}

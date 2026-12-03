@@ -97,3 +97,57 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
+
+  config-and-secret-scans:
+    name: IaC, Kubernetes config and secret scans
+    runs-on: ubuntu-latest
+
+    steps:
+      # Check out the repository
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # Scan the repository for committed secrets
+      - name: Secret scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: secret
+          skip-dirs: "**/.terraform,**/node_modules"
+          exit-code: "1"
+
+      # Scan Terraform for security misconfigurations
+      - name: IaC scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: terraform
+          skip-dirs: "**/.terraform"
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+      # Install Helm
+      - name: Setup Helm
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v4.1.4
+
+      # Render the chart with each environment's GitOps values
+      - name: Render Kubernetes manifests
+        run: |
+          mkdir -p rendered
+          helm template capstone-api helm/capstone-api --namespace capstone-dev -f gitops/dev/values.yaml > rendered/dev.yaml
+          helm template capstone-api helm/capstone-api --namespace capstone-prod -f gitops/prod/values.yaml > rendered/prod.yaml
+          grep -c "^kind:" rendered/dev.yaml rendered/prod.yaml
+
+      # Scan the rendered manifests for Kubernetes misconfigurations
+      - name: Kubernetes config scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: rendered
+          severity: HIGH,CRITICAL
+          exit-code: "1"
