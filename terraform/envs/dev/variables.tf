@@ -105,3 +105,22 @@ variable "gitops_target_revision" {
   type        = string
   default     = "main"
 }
+
+# Public DNS zone
+variable "domain_name" {
+  description = "Public apex domain hosted in Route 53"
+  type        = string
+  default     = "grandlineusa.online"
+}
+
+# Hostnames ExternalDNS may manage
+variable "public_hostnames" {
+  description = "Public hostnames ExternalDNS is allowed to create records for"
+  type        = list(string)
+  default     = ["api.grandlineusa.online", "api-dev.grandlineusa.online"]
+
+  validation {
+    condition     = alltrue([for hostname in var.public_hostnames : endswith(hostname, ".${var.domain_name}")])
+    error_message = "Every public hostname must be a subdomain of domain_name."
+  }
+}
