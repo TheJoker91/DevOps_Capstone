@@ -74,7 +74,7 @@
 - [x] drift can be detected.
 - [x] rollback procedure is demonstrated.
 - [x] production promotion has a control/approval mechanism.
-- [ ] GitHub Actions and Argo CD do not compete for deployment ownership.
+- [x] GitHub Actions and Argo CD do not compete for deployment ownership.
 
 ## Observability
 
