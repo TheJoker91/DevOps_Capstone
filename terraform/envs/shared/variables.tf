@@ -48,3 +48,14 @@ variable "api_hostname" {
     error_message = "api_hostname must be a subdomain of domain_name."
   }
 }
+
+variable "api_dev_hostname" {
+  description = "Public hostname for the dev API"
+  type        = string
+  default     = "api-dev.grandlineusa.online"
+
+  validation {
+    condition     = endswith(var.api_dev_hostname, ".${var.domain_name}")
+    error_message = "api_dev_hostname must be a subdomain of domain_name."
+  }
+}

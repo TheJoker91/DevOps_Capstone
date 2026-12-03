@@ -6,8 +6,9 @@ data "aws_route53_zone" "primary" {
 
 # Public TLS certificate for the API hostname
 resource "aws_acm_certificate" "api" {
-  domain_name       = var.api_hostname
-  validation_method = "DNS"
+  domain_name               = var.api_hostname
+  subject_alternative_names = [var.api_dev_hostname]
+  validation_method         = "DNS"
 
   lifecycle {
     create_before_destroy = true
