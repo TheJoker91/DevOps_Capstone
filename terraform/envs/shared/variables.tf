@@ -31,3 +31,20 @@ variable "github_repository_id" {
   type        = string
   default     = "1446137174"
 }
+
+variable "domain_name" {
+  description = "Public apex domain hosted in Route 53"
+  type        = string
+  default     = "grandlineusa.online"
+}
+
+variable "api_hostname" {
+  description = "Public hostname for the API"
+  type        = string
+  default     = "api.grandlineusa.online"
+
+  validation {
+    condition     = endswith(var.api_hostname, ".${var.domain_name}")
+    error_message = "api_hostname must be a subdomain of domain_name."
+  }
+}
