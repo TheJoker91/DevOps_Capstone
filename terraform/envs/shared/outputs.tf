@@ -20,3 +20,13 @@ output "teardown_check_role_arn" {
   description = "ARN of the read-only role used by the nightly teardown check"
   value       = aws_iam_role.teardown_check.arn
 }
+
+output "api_certificate_arn" {
+  description = "ARN of the issued ACM certificate for the API hostname"
+  value       = aws_acm_certificate_validation.api.certificate_arn
+}
+
+output "hosted_zone_id" {
+  description = "Route 53 hosted zone ID for the apex domain"
+  value       = data.aws_route53_zone.primary.zone_id
+}
