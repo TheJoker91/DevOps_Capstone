@@ -85,3 +85,13 @@ variable "node_max_size" {
     error_message = "node_max_size must be greater than or equal to node_min_size."
   }
 }
+# Customer-managed KMS key for Kubernetes API data
+variable "secrets_kms_key_arn" {
+  description = "ARN of the customer-managed KMS key used to envelope-encrypt Kubernetes API data"
+  type        = string
+
+  validation {
+    condition     = can(regex("^arn:aws:kms:[a-z0-9-]+:[0-9]{12}:key/[0-9a-f-]+$", var.secrets_kms_key_arn))
+    error_message = "secrets_kms_key_arn must be a KMS key ARN (not an alias)."
+  }
+}

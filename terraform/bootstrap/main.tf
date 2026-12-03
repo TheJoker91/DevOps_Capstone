@@ -35,14 +35,16 @@ resource "aws_s3_bucket_versioning" "state" {
   }
 }
 
-# Encrypt state at rest (state can contain sensitive values)
+# Encrypt state at rest with the platform KMS key (state can contain sensitive values)
 resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
   bucket = aws_s3_bucket.state.id
 
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.platform.arn
     }
+    bucket_key_enabled = true
   }
 }
 
