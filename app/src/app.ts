@@ -15,7 +15,8 @@ app.get("/api/products", (_req, res) => {
   res.json([
     { id: 1, name: "Cloud Lab", category: "training" },
     { id: 2, name: "DevOps Workshop", category: "training" },
-    { id: 3, name: "Interview Lab", category: "career" }
+    { id: 3, name: "Interview Lab", category: "career" },
+    { id: 4, name: "Kubernetes Bootcamp", category: "training" }
   ]);
 });
 
