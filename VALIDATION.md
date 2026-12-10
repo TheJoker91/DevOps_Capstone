@@ -44,12 +44,12 @@
 
 ## Networking
 
-- [ ] AWS Load Balancer Controller works.
+- [x] AWS Load Balancer Controller works.
 - [x] ALB is created from Ingress.
-- [ ] targets are healthy.
-- [ ] HTTPS works.
-- [ ] DNS works when configured.
-- [ ] HTTP redirects to HTTPS.
+- [x] targets are healthy.
+- [x] HTTPS works.
+- [x] DNS works when configured.
+- [x] HTTP redirects to HTTPS.
 
 ## GitHub Actions
 
