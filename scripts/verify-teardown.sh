@@ -58,6 +58,15 @@ vpcs=$(aws ec2 describe-vpcs --region "$REGION" \
   --query "Vpcs[].VpcId" --output text)
 report "Project VPCs" "$vpcs"
 
+# Leftover public API DNS records (validation CNAMEs starting with "_" are kept on purpose)
+DNS_ZONE="${DNS_ZONE:-grandlineusa.online}"
+zone_id=$(aws route53 list-hosted-zones-by-name --dns-name "$DNS_ZONE" --max-items 1 \
+  --query "HostedZones[?Name=='${DNS_ZONE}.'].Id" --output text)
+dns_records=$(aws route53 list-resource-record-sets --hosted-zone-id "$zone_id" \
+  --query "ResourceRecordSets[?!starts_with(Name, '_') && (ends_with(Name, 'api.${DNS_ZONE}.') || ends_with(Name, 'api-dev.${DNS_ZONE}.'))].Name" \
+  --output text)
+report "API DNS records" "$dns_records"
+
 # Overall result
 if [[ "$leftovers" -ne 0 ]]; then
   echo "RESULT: billable resources are still running"

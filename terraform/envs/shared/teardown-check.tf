@@ -59,3 +59,27 @@ resource "aws_iam_role_policy" "teardown_check" {
   role   = aws_iam_role.teardown_check.id
   policy = data.aws_iam_policy_document.teardown_check_permissions.json
 }
+
+# Define the read-only Route 53 calls for the leftover DNS check
+data "aws_iam_policy_document" "teardown_check_dns" {
+  statement {
+    sid       = "FindHostedZone"
+    effect    = "Allow"
+    actions   = ["route53:ListHostedZonesByName"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid       = "ListApiRecords"
+    effect    = "Allow"
+    actions   = ["route53:ListResourceRecordSets"]
+    resources = [data.aws_route53_zone.primary.arn]
+  }
+}
+
+# Attach the Route 53 read permissions to the role
+resource "aws_iam_role_policy" "teardown_check_dns" {
+  name   = "read-api-dns-records"
+  role   = aws_iam_role.teardown_check.id
+  policy = data.aws_iam_policy_document.teardown_check_dns.json
+}
