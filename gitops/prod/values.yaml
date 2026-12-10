@@ -1,6 +1,6 @@
 # Image deployed to prod
 image:
-  tag: "f9925948f8cd542645f94f0c6afd3b16d0aba512"
+  tag: "ba50656ee3a74d8c4a58dea55164bedeff290381"
 # Application settings
 app:
   environment: prod
